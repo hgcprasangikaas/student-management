@@ -18,6 +18,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # 1. Get source code
       - name: Checkout source code
         uses: actions/checkout@v4
         with:
@@ -65,14 +66,13 @@ jobs:
           vuln-type: os,library
           severity: CRITICAL
 
+    # 2. Display GitHub repository identity
       - name: Display GitHub repository identity
-        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
         run: |
           echo "Owner ID: ${{ github.repository_owner_id }}"
           echo "Repository ID: ${{ github.repository_id }}"
           echo "Expected OIDC subject:"
           echo "repo:${{ github.repository_owner }}@${{ github.repository_owner_id }}/${{ github.event.repository.name }}@${{ github.repository_id }}:ref:refs/heads/master"
-
       - name: Configure AWS credentials
         if: github.event_name == 'push' && github.ref == 'refs/heads/master'
         uses: aws-actions/configure-aws-credentials@v4
