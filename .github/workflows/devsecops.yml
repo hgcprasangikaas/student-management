@@ -1,5 +1,4 @@
-
-
+```yaml
 name: Student Management DevSecOps Pipeline
 
 on:
@@ -75,7 +74,16 @@ jobs:
           vuln-type: os,library
           severity: CRITICAL
 
-      # 8. Configure AWS credentials using OIDC
+      # 8. Display GitHub repository identity (temporary diagnostic)
+      - name: Display GitHub repository identity
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+        run: |
+          echo "Owner ID: ${{ github.repository_owner_id }}"
+          echo "Repository ID: ${{ github.repository_id }}"
+          echo "Expected OIDC subject:"
+          echo "repo:${{ github.repository_owner }}@${{ github.repository_owner_id }}/${{ github.event.repository.name }}@${{ github.repository_id }}:ref:refs/heads/master"
+
+      # 9. Configure AWS credentials using OIDC
       - name: Configure AWS credentials
         if: github.event_name == 'push' && github.ref == 'refs/heads/master'
         uses: aws-actions/configure-aws-credentials@v4
@@ -83,13 +91,13 @@ jobs:
           role-to-assume: ${{ secrets.AWS_ROLE_TO_ASSUME }}
           aws-region: ap-south-1
 
-      # 9. Login to Amazon ECR
+      # 10. Login to Amazon ECR
       - name: Login to Amazon ECR
         if: github.event_name == 'push' && github.ref == 'refs/heads/master'
         id: login-ecr
         uses: aws-actions/amazon-ecr-login@v2
 
-      # 10. Push validated image to ECR
+      # 11. Push validated image to ECR
       - name: Tag and push image to ECR
         if: github.event_name == 'push' && github.ref == 'refs/heads/master'
         env:
@@ -99,3 +107,4 @@ jobs:
         run: |
           docker tag student-management:${IMAGE_TAG} ${ECR_REGISTRY}/${ECR_REPOSITORY}:${IMAGE_TAG}
           docker push ${ECR_REGISTRY}/${ECR_REPOSITORY}:${IMAGE_TAG}
+```
