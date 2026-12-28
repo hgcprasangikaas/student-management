@@ -94,3 +94,17 @@ jobs:
         run: |
           docker tag student-management:${IMAGE_TAG} ${ECR_REGISTRY}/${ECR_REPOSITORY}:${IMAGE_TAG}
           docker push ${ECR_REGISTRY}/${ECR_REPOSITORY}:${IMAGE_TAG}
+
+                - name: Check actual GitHub OIDC claims
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+        shell: bash
+        run: |
+          TOKEN=$(curl -sS \
+            -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=sts.amazonaws.com" \
+            | jq -r '.value')
+
+          PAYLOAD=$(TOKEN="$TOKEN" node -e \
+            "console.log(Buffer.from(process.env.TOKEN.split('.')[1], 'base64url').toString())")
+
+          echo "$PAYLOAD" | jq '{iss, aud, sub, repository, repository_id, repository_owner_id, ref, environment}'
